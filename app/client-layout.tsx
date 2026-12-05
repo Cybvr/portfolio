@@ -7,32 +7,18 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/toaster"
 import { ChevronDown, LayoutDashboard, LogOut, Menu, Pencil, X } from 'lucide-react'
-import { HiOutlineBriefcase, HiOutlineChatBubbleLeftRight, HiOutlineEnvelope, HiOutlineNewspaper, HiOutlineSparkles, HiOutlineUser } from 'react-icons/hi2'
+import { HiOutlineUser } from 'react-icons/hi2'
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebase'
 import { onAuthStateChanged, signOut, User } from 'firebase/auth'
-import { ToptalBadge } from '@/components/ToptalBadge'
+import { SiteFooter } from '@/components/SiteFooter'
 import { cn } from '@/lib/utils'
-
-const primaryLinks = [
-  { href: '/about', label: 'About', icon: HiOutlineUser },
-  { href: '/portfolio', label: 'Case Studies', icon: HiOutlineBriefcase },
-  { href: '/blog', label: 'Blog', icon: HiOutlineNewspaper },
-  { href: 'https://visualcns.com', label: 'CNS', icon: HiOutlineSparkles },
-  {
-    href: 'mailto:jide.pinheiro@gmail.com',
-    label: 'jide.pinheiro@gmail.com',
-    icon: HiOutlineEnvelope,
-    labelClassName: 'normal-case tracking-normal break-all',
-  },
-  { href: 'https://wa.me/234907153197', label: 'WhatsApp', icon: HiOutlineChatBubbleLeftRight },
-]
 
 type NavChild = { label: string; href: string }
 type NavItem = { label: string; href?: string; children?: NavChild[] }
 
 const navItems: NavItem[] = [
-  { label: 'Me', href: '/about' },
+  { label: 'About', href: '/about' },
   {
     label: 'Products',
     children: [
@@ -48,10 +34,10 @@ const navItems: NavItem[] = [
   { label: 'Contact', href: '/contact' },
 ]
 
-const textLinkStyles = 'underline decoration-border underline-offset-4 transition-colors hover:text-blue-600 hover:decoration-blue-600'
-
 const headerLinkStyles =
-  'inline-flex items-center gap-1 rounded-sm py-2 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background'
+  'inline-flex items-center gap-1 rounded-full px-4 py-2 text-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+
+const activeHeaderLinkStyles = 'bg-muted font-medium'
 
 export default function ClientLayout({
   children,
@@ -154,48 +140,49 @@ export default function ClientLayout({
             />
           </Link>
 
-          <ul className="hidden items-center gap-x-6 text-base md:ml-auto md:flex xl:gap-x-8">
-            {navItems.map((item) => {
-              const isActive = isNavItemActive(item)
+          <div className="ml-auto flex items-center gap-2">
+            <ul className="hidden items-center gap-1 rounded-full border border-border bg-card p-1 text-base shadow-sm md:flex">
+              {navItems.map((item) => {
+                const isActive = isNavItemActive(item)
 
-              if (item.children) {
+                if (item.children) {
+                  return (
+                    <li key={item.label}>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger className={cn(headerLinkStyles, isActive && activeHeaderLinkStyles)}>
+                          {item.label}
+                          <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="min-w-44 text-sm">
+                          {item.children.map((child) => (
+                            <DropdownMenuItem key={child.label} asChild>
+                              <Link href={child.href} className="cursor-pointer">
+                                {child.label}
+                              </Link>
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </li>
+                  )
+                }
+
                 return (
                   <li key={item.label}>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger className={cn(headerLinkStyles, isActive && 'text-primary')}>
-                        {item.label}
-                        <ChevronDown aria-hidden="true" className="h-4 w-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start" className="min-w-44 text-sm">
-                        {item.children.map((child) => (
-                          <DropdownMenuItem key={child.label} asChild>
-                            <Link href={child.href} className="cursor-pointer">
-                              {child.label}
-                            </Link>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Link
+                      href={item.href ?? '#'}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(headerLinkStyles, isActive && activeHeaderLinkStyles)}
+                    >
+                      {item.label}
+                    </Link>
                   </li>
                 )
-              }
+              })}
+            </ul>
 
-              return (
-                <li key={item.label}>
-                  <Link
-                    href={item.href ?? '#'}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={cn(headerLinkStyles, isActive && 'text-primary')}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
             {userMenu}
+
             <Button
               variant="ghost"
               size="icon"
@@ -253,57 +240,7 @@ export default function ClientLayout({
 
       <div className="flex min-h-screen min-w-0 flex-col">
         <main className="min-w-0 flex-1">{children}</main>
-
-        <footer className="mt-20 px-4 pb-8 md:px-8">
-        <div className="mx-auto max-w-6xl min-w-0 border-t border-b border-foreground py-10 md:py-14">
-          <div className="grid min-w-0 gap-10 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)] md:gap-16">
-            <div className="space-y-4">
-              <p className="text-sm uppercase tracking-[0.2em] text-foreground">Contact</p>
-              <div className="scale-[0.5] origin-top-left -mb-20">
-                <ToptalBadge />
-              </div>
-              <p className="max-w-[220px] text-[11px] leading-5 text-foreground">
-                Selected as Toptal top 3% talent for the combination of strategic thinking, design rigor, and digital
-                execution.
-              </p>
-            </div>
-            <div className="min-w-0 space-y-8">
-              <p className="max-w-3xl text-2xl leading-10">
-                Brand consulting across positioning, messaging, and digital expression.
-              </p>
-              <div className="grid min-w-0 gap-4 border-t border-border pt-5 md:grid-cols-5">
-                {primaryLinks.filter(({ href }) => !href.startsWith('mailto:')).map(({ href, label }) => (
-                  <Link
-                    key={label}
-                    href={href}
-                    className={`min-w-0 text-sm uppercase tracking-[0.15em] text-foreground ${textLinkStyles}`}
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </div>
-              <div className="grid min-w-0 gap-4 border-t border-border pt-5 md:grid-cols-4">
-                <a href="mailto:jide.pinheiro@gmail.com" className={`min-w-0 break-words text-sm text-foreground [overflow-wrap:anywhere] ${textLinkStyles}`}>
-                  jide.pinheiro@gmail.com
-                </a>
-                <Link href="https://www.linkedin.com/in/jidepinheiro/" className={`text-sm text-foreground ${textLinkStyles}`}>
-                  LinkedIn
-                </Link>
-                <Link href="https://github.com/Cybvr" className={`text-sm text-foreground ${textLinkStyles}`}>
-                  GitHub
-                </Link>
-                <Link href="https://www.toptal.com/designers/resume/jidepinheiro" className={`text-sm text-foreground ${textLinkStyles}`}>
-                  Toptal
-                </Link>
-              </div>
-              <div className="grid gap-3 border-t border-border pt-5 text-sm text-foreground md:grid-cols-[minmax(0,1fr)_auto]">
-                <p>Jide Pinheiro</p>
-                <p>(c) {new Date().getFullYear()}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
+        <SiteFooter />
       </div>
 
       <Toaster />
