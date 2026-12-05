@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils'
 
 const primaryLinks = [
   { href: '/about', label: 'About', icon: HiOutlineUser },
-  { href: '/portfolio', label: 'Portfolio', icon: HiOutlineBriefcase },
+  { href: '/portfolio', label: 'Case Studies', icon: HiOutlineBriefcase },
   { href: '/blog', label: 'Blog', icon: HiOutlineNewspaper },
   { href: 'https://visualcns.com', label: 'CNS', icon: HiOutlineSparkles },
   {
@@ -36,22 +36,22 @@ const navItems: NavItem[] = [
   {
     label: 'Products',
     children: [
-      { label: 'Portfolio', href: '/portfolio' },
-      { label: 'CNS', href: 'https://visualcns.com' },
+      { label: 'VisualCNS', href: 'https://visualcns.com' },
+      { label: 'Pasive', href: 'https://pasive.cc' },
     ],
   },
   { label: 'Causes', href: '#' },
-  { label: 'Blog', children: [{ label: 'All posts', href: '/blog' }] },
-  { label: 'Speaking', href: '#' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Speaking', href: '/blog/category/speaking' },
   { label: 'FAQs', href: '#' },
-  { label: 'Media', href: '#' },
+  { label: 'Media', href: '/media' },
   { label: 'Contact', href: '/contact' },
 ]
 
 const textLinkStyles = 'underline decoration-border underline-offset-4 transition-colors hover:text-blue-600 hover:decoration-blue-600'
 
 const headerLinkStyles =
-  'inline-flex items-center gap-1 rounded-sm py-2 transition-colors hover:text-header-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-header-accent focus-visible:ring-offset-4 focus-visible:ring-offset-header'
+  'inline-flex items-center gap-1 rounded-sm py-2 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background'
 
 export default function ClientLayout({
   children,
@@ -84,7 +84,9 @@ export default function ClientLayout({
 
   const isActiveLink = (href?: string) => {
     if (!href || !href.startsWith('/')) return false
-    return href === '/' ? pathname === '/' : pathname.startsWith(href)
+    if (href === '/') return pathname === '/'
+    if (href === '/blog') return pathname === '/blog' || (pathname.startsWith('/blog/') && !pathname.startsWith('/blog/category/'))
+    return pathname.startsWith(href)
   }
 
   const isNavItemActive = (item: NavItem) =>
@@ -98,9 +100,7 @@ export default function ClientLayout({
         <Button
           variant="ghost"
           size="icon"
-          className={cn(
-            'overflow-hidden h-8 w-8 rounded border border-header-foreground/30 text-header-foreground hover:bg-header-foreground/10 hover:text-header-foreground',
-          )}
+          className="overflow-hidden h-8 w-8 rounded border border-border text-foreground hover:bg-muted hover:text-foreground"
         >
           {user.photoURL ? (
             <img src={user.photoURL} alt={user.displayName || 'Profile'} className="w-full h-full object-cover" />
@@ -136,12 +136,12 @@ export default function ClientLayout({
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-50 bg-header text-header-foreground">
-        <nav aria-label="Primary" className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 md:px-8">
+      <header className="sticky top-0 z-50 border-b border-border bg-background text-foreground">
+        <nav aria-label="Primary" className="mx-auto flex h-20 max-w-7xl items-center gap-6 px-4 md:px-8">
           <Link
             href="/"
             aria-label="Jide Pinheiro home"
-            className="block shrink-0 w-fit rounded-sm transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-header-accent focus-visible:ring-offset-4 focus-visible:ring-offset-header"
+            className="block shrink-0 w-fit rounded-sm transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
             <Image
               src="/images/jide-pinheiro-logo.png"
@@ -154,7 +154,7 @@ export default function ClientLayout({
             />
           </Link>
 
-          <ul className="hidden md:flex items-center gap-x-6 text-[13px] uppercase tracking-[0.12em] xl:gap-x-8 xl:text-sm">
+          <ul className="hidden items-center gap-x-6 text-base md:ml-auto md:flex xl:gap-x-8">
             {navItems.map((item) => {
               const isActive = isNavItemActive(item)
 
@@ -162,11 +162,11 @@ export default function ClientLayout({
                 return (
                   <li key={item.label}>
                     <DropdownMenu>
-                      <DropdownMenuTrigger className={cn(headerLinkStyles, isActive && 'text-header-accent')}>
+                      <DropdownMenuTrigger className={cn(headerLinkStyles, isActive && 'text-primary')}>
                         {item.label}
                         <ChevronDown aria-hidden="true" className="h-4 w-4" />
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="start" className="min-w-44 text-[11px] uppercase tracking-[0.15em]">
+                      <DropdownMenuContent align="start" className="min-w-44 text-sm">
                         {item.children.map((child) => (
                           <DropdownMenuItem key={child.label} asChild>
                             <Link href={child.href} className="cursor-pointer">
@@ -185,7 +185,7 @@ export default function ClientLayout({
                   <Link
                     href={item.href ?? '#'}
                     aria-current={isActive ? 'page' : undefined}
-                    className={cn(headerLinkStyles, isActive && 'text-header-accent')}
+                    className={cn(headerLinkStyles, isActive && 'text-primary')}
                   >
                     {item.label}
                   </Link>
@@ -194,12 +194,12 @@ export default function ClientLayout({
             })}
           </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
             {userMenu}
             <Button
               variant="ghost"
               size="icon"
-              className="h-10 w-10 text-header-foreground hover:bg-header-foreground/10 hover:text-header-foreground md:hidden"
+              className="h-10 w-10 text-foreground hover:bg-muted hover:text-foreground md:hidden"
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-navigation"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -211,19 +211,19 @@ export default function ClientLayout({
         </nav>
 
         {isMobileMenuOpen && (
-          <nav id="mobile-navigation" aria-label="Mobile" className="border-t border-header-foreground/20 md:hidden">
-            <ul className="mx-auto max-w-7xl px-4 text-base uppercase tracking-[0.12em]">
+          <nav id="mobile-navigation" aria-label="Mobile" className="border-t border-border md:hidden">
+            <ul className="mx-auto max-w-7xl px-4 text-base">
               {navItems.map((item) => {
                 const isActive = isNavItemActive(item)
 
                 if (item.children) {
                   return (
-                    <li key={item.label} className="border-b border-header-foreground/20 py-2">
-                      <p className="py-2 text-header-foreground/80">{item.label}</p>
+                    <li key={item.label} className="border-b border-border py-2">
+                      <p className="py-2 text-foreground">{item.label}</p>
                       <ul className="pl-4">
                         {item.children.map((child) => (
                           <li key={child.label}>
-                            <Link href={child.href} onClick={closeMobileMenu} className="block py-2 hover:text-header-accent">
+                            <Link href={child.href} onClick={closeMobileMenu} className="block py-2 hover:text-primary">
                               {child.label}
                             </Link>
                           </li>
@@ -234,12 +234,12 @@ export default function ClientLayout({
                 }
 
                 return (
-                  <li key={item.label} className="border-b border-header-foreground/20">
+                  <li key={item.label} className="border-b border-border">
                     <Link
                       href={item.href ?? '#'}
                       onClick={closeMobileMenu}
                       aria-current={isActive ? 'page' : undefined}
-                      className={cn('block py-4 hover:text-header-accent', isActive && 'text-header-accent')}
+                      className={cn('block py-4 hover:text-primary', isActive && 'text-primary')}
                     >
                       {item.label}
                     </Link>

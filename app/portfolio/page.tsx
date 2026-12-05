@@ -120,7 +120,7 @@ export default function PortfolioPage() {
 
         <section className="grid gap-8 border-t border-b border-foreground py-8 md:gap-10 md:py-10">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-foreground">Projects</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-foreground">Case Studies</p>
           </div>
           <PostList items={projectItems} emptyLabel="No projects match these filters." />
         </section>
