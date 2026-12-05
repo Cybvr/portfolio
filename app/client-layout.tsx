@@ -6,12 +6,13 @@ import { usePathname, useRouter } from 'next/navigation'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/toaster"
-import { Menu, LogOut, LayoutDashboard, Pencil } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Pencil, X } from 'lucide-react'
 import { HiOutlineBriefcase, HiOutlineChatBubbleLeftRight, HiOutlineEnvelope, HiOutlineNewspaper, HiOutlineSparkles, HiOutlineUser } from 'react-icons/hi2'
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebase'
 import { onAuthStateChanged, signOut, User } from 'firebase/auth'
 import { ToptalBadge } from '@/components/ToptalBadge'
+import { cn } from '@/lib/utils'
 
 const primaryLinks = [
   { href: '/about', label: 'About', icon: HiOutlineUser },
@@ -27,7 +28,30 @@ const primaryLinks = [
   { href: 'https://wa.me/234907153197', label: 'WhatsApp', icon: HiOutlineChatBubbleLeftRight },
 ]
 
+type NavChild = { label: string; href: string }
+type NavItem = { label: string; href?: string; children?: NavChild[] }
+
+const navItems: NavItem[] = [
+  { label: 'Me', href: '/about' },
+  {
+    label: 'Products',
+    children: [
+      { label: 'Portfolio', href: '/portfolio' },
+      { label: 'CNS', href: 'https://visualcns.com' },
+    ],
+  },
+  { label: 'Causes', href: '#' },
+  { label: 'Blog', children: [{ label: 'All posts', href: '/blog' }] },
+  { label: 'Speaking', href: '#' },
+  { label: 'FAQs', href: '#' },
+  { label: 'Media', href: '#' },
+  { label: 'Contact', href: '/contact' },
+]
+
 const textLinkStyles = 'underline decoration-border underline-offset-4 transition-colors hover:text-blue-600 hover:decoration-blue-600'
+
+const headerLinkStyles =
+  'inline-flex items-center gap-1 rounded-sm py-2 transition-colors hover:text-header-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-header-accent focus-visible:ring-offset-4 focus-visible:ring-offset-header'
 
 export default function ClientLayout({
   children,
@@ -58,15 +82,26 @@ export default function ClientLayout({
     }
   }
 
-  const isActiveLink = (href: string) => {
-    if (!href.startsWith('/')) return false
+  const isActiveLink = (href?: string) => {
+    if (!href || !href.startsWith('/')) return false
     return href === '/' ? pathname === '/' : pathname.startsWith(href)
   }
+
+  const isNavItemActive = (item: NavItem) =>
+    item.children ? item.children.some(({ href }) => isActiveLink(href)) : isActiveLink(item.href)
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false)
 
   const userMenu = user ? (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="overflow-hidden border border-border h-8 w-8 rounded">
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn(
+            'overflow-hidden h-8 w-8 rounded border border-header-foreground/30 text-header-foreground hover:bg-header-foreground/10 hover:text-header-foreground',
+          )}
+        >
           {user.photoURL ? (
             <img src={user.photoURL} alt={user.displayName || 'Profile'} className="w-full h-full object-cover" />
           ) : (
@@ -101,62 +136,12 @@ export default function ClientLayout({
 
   return (
     <div className="min-h-screen">
-      {/* Desktop side navigation */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-56 flex-col justify-between border-r border-border bg-background px-6 py-8 text-foreground">
-        <div className="space-y-10">
+      <header className="sticky top-0 z-50 bg-header text-header-foreground">
+        <nav aria-label="Primary" className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 md:px-8">
           <Link
             href="/"
             aria-label="Jide Pinheiro home"
-            className="block w-fit rounded-sm transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-          >
-            <Image
-              src="/images/jide-pinheiro-logo.png"
-              alt=""
-              width={1254}
-              height={1254}
-              priority
-              unoptimized
-              className="h-auto w-36"
-            />
-          </Link>
-
-          <nav>
-            <ul className="space-y-1 text-[11px] uppercase tracking-[0.2em] text-foreground">
-              {primaryLinks.map(({ href, label, icon: Icon, labelClassName }) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    className={`flex min-w-0 max-w-full items-center gap-3 py-2 ${labelClassName || ''} ${textLinkStyles} ${isActiveLink(href) ? 'text-foreground' : ''}`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-
-        {user && (
-          <div className="space-y-4">
-            <Link href="/admin" className="block">
-              <Button variant="outline" size="sm" className="w-full text-[10px] uppercase tracking-[0.2em] gap-2">
-                <LayoutDashboard className="w-3 h-3" />
-                Admin Dashboard
-              </Button>
-            </Link>
-            {userMenu}
-          </div>
-        )}
-      </aside>
-
-      {/* Mobile top header */}
-      <header className="md:hidden sticky top-0 z-50 bg-background border-b border-border">
-        <nav className="h-16 px-4 flex items-center justify-between text-foreground">
-          <Link
-            href="/"
-            aria-label="Jide Pinheiro home"
-            className="block w-fit rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="block shrink-0 w-fit rounded-sm transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-header-accent focus-visible:ring-offset-4 focus-visible:ring-offset-header"
           >
             <Image
               src="/images/jide-pinheiro-logo.png"
@@ -169,38 +154,104 @@ export default function ClientLayout({
             />
           </Link>
 
+          <ul className="hidden md:flex items-center gap-x-6 text-[13px] uppercase tracking-[0.12em] xl:gap-x-8 xl:text-sm">
+            {navItems.map((item) => {
+              const isActive = isNavItemActive(item)
+
+              if (item.children) {
+                return (
+                  <li key={item.label}>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className={cn(headerLinkStyles, isActive && 'text-header-accent')}>
+                        {item.label}
+                        <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="min-w-44 text-[11px] uppercase tracking-[0.15em]">
+                        {item.children.map((child) => (
+                          <DropdownMenuItem key={child.label} asChild>
+                            <Link href={child.href} className="cursor-pointer">
+                              {child.label}
+                            </Link>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </li>
+                )
+              }
+
+              return (
+                <li key={item.label}>
+                  <Link
+                    href={item.href ?? '#'}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(headerLinkStyles, isActive && 'text-header-accent')}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+
           <div className="flex items-center gap-2">
             {userMenu}
-            <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-              <Menu className="h-5 w-5" />
-              <span className="sr-only">Open menu</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10 text-header-foreground hover:bg-header-foreground/10 hover:text-header-foreground md:hidden"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <span className="sr-only">{isMobileMenuOpen ? 'Close menu' : 'Open menu'}</span>
             </Button>
           </div>
         </nav>
+
         {isMobileMenuOpen && (
-          <div className="absolute top-16 left-0 h-screen w-full bg-background border-t border-border">
-            <nav className="flex flex-col items-start p-4 text-xl uppercase tracking-[0.15em]">
-              <Link href="/" className={`w-full border-b border-border py-4 ${textLinkStyles}`} onClick={() => setIsMobileMenuOpen(false)}>
-                Home
-              </Link>
-              {primaryLinks.map(({ href, label, icon: Icon, labelClassName }) => (
-                <Link
-                  key={label}
-                  href={href}
-                  className={`flex w-full min-w-0 items-center gap-3 border-b border-border py-4 ${labelClassName || ''} ${textLinkStyles}`}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <Icon className="w-6 h-6" />
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <nav id="mobile-navigation" aria-label="Mobile" className="border-t border-header-foreground/20 md:hidden">
+            <ul className="mx-auto max-w-7xl px-4 text-base uppercase tracking-[0.12em]">
+              {navItems.map((item) => {
+                const isActive = isNavItemActive(item)
+
+                if (item.children) {
+                  return (
+                    <li key={item.label} className="border-b border-header-foreground/20 py-2">
+                      <p className="py-2 text-header-foreground/80">{item.label}</p>
+                      <ul className="pl-4">
+                        {item.children.map((child) => (
+                          <li key={child.label}>
+                            <Link href={child.href} onClick={closeMobileMenu} className="block py-2 hover:text-header-accent">
+                              {child.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  )
+                }
+
+                return (
+                  <li key={item.label} className="border-b border-header-foreground/20">
+                    <Link
+                      href={item.href ?? '#'}
+                      onClick={closeMobileMenu}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn('block py-4 hover:text-header-accent', isActive && 'text-header-accent')}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
         )}
       </header>
 
-      {/* Content offset for the desktop sidebar */}
-      <div className="flex min-h-screen min-w-0 flex-col md:pl-56">
+      <div className="flex min-h-screen min-w-0 flex-col">
         <main className="min-w-0 flex-1">{children}</main>
 
         <footer className="mt-20 px-4 pb-8 md:px-8">
