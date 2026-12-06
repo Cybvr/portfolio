@@ -33,23 +33,18 @@ export default function ContactPage() {
 
   return (
     <div className="w-full bg-background text-foreground">
-      <div className="max-w-6xl mx-auto flex flex-col px-4 py-10 sm:px-8 md:px-12 md:py-16">
-        <section className="grid gap-8 border-t border-foreground py-8 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)] md:gap-10 md:py-10">
-          <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-foreground">Contact</p>
-          </div>
-          <div className="space-y-6">
-            <h1 className="max-w-4xl text-3xl leading-tight sm:text-4xl md:text-5xl">
-              For consulting, direction, and brand work.
-            </h1>
-            <p className="max-w-2xl text-lg leading-8 text-foreground sm:text-xl">
-              Positioning, messaging, digital expression, and advisory work for teams that need sharper language and a
-              stronger presence.
-            </p>
-          </div>
-        </section>
+      <div className="max-w-3xl mx-auto flex flex-col px-4 pt-8 pb-12 sm:px-8 md:px-12 md:pt-12 md:pb-20">
+        <h1 className="text-3xl leading-tight sm:text-4xl">Contact</h1>
 
-        <section className="grid gap-8 border-t border-border py-8 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)] md:gap-10 md:py-10">
+        <div className="mt-8 max-w-2xl space-y-5 text-lg leading-8 text-foreground">
+          <p>For consulting, direction, and brand work.</p>
+          <p>
+            Positioning, messaging, digital expression, and advisory work for teams that need sharper language and a
+            stronger presence.
+          </p>
+        </div>
+
+        <section className="mt-12 grid gap-6 md:grid-cols-[minmax(0,180px)_minmax(0,1fr)] md:gap-10">
           <div>
             <p className="text-sm uppercase tracking-[0.2em] text-foreground">Details</p>
           </div>
@@ -58,17 +53,17 @@ export default function ContactPage() {
               <a
                 key={item.label}
                 href={item.href}
-                className="grid gap-3 border-b border-border py-4 transition-colors hover:text-foreground md:grid-cols-[56px_minmax(0,180px)_minmax(0,1fr)] md:gap-6"
+                className="grid gap-3 border-b border-border py-4 transition-colors hover:text-foreground md:grid-cols-[56px_minmax(0,140px)_minmax(0,1fr)] md:gap-4"
               >
                 <span className="text-sm text-foreground">{`0${index + 1}`}</span>
                 <span className="text-sm uppercase tracking-[0.15em] text-foreground">{item.label}</span>
-                <span className="text-base leading-8 text-foreground">{item.value}</span>
+                <span className="min-w-0 break-words text-base leading-8 text-foreground">{item.value}</span>
               </a>
             ))}
           </div>
         </section>
 
-        <section className="grid gap-8 border-t border-b border-foreground py-8 md:grid-cols-[minmax(0,220px)_minmax(0,1fr)] md:gap-10 md:py-10">
+        <section className="mt-12 grid gap-6 md:grid-cols-[minmax(0,180px)_minmax(0,1fr)] md:gap-10">
           <div>
             <p className="text-sm uppercase tracking-[0.2em] text-foreground">Calendar</p>
           </div>

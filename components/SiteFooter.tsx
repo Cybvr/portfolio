@@ -12,9 +12,8 @@ const practiceLinks: FooterLink[] = [
 ]
 
 const writingLinks: FooterLink[] = [
-  { label: 'Blog', href: '/blog' },
-  { label: 'Speaking', href: '/blog/category/speaking' },
-  { label: 'Media', href: '/media' },
+  { label: 'Writing', href: '/writing' },
+  { label: 'Speaking', href: '/writing/category/speaking' },
   { label: 'Contact', href: '/contact' },
 ]
 
@@ -69,7 +68,7 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
 export function SiteFooter() {
   return (
     <footer className="mt-20 border-t border-border bg-muted text-foreground">
-      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-8 md:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))] md:gap-10 md:px-12 md:py-20">
+      <div className="mx-auto grid max-w-3xl gap-12 px-4 py-14 sm:px-8 md:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))] md:gap-10 md:px-12 md:py-20">
         <div className="space-y-5">
           <Link
             href="/"
@@ -102,7 +101,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm sm:px-8 md:flex-row md:items-center md:justify-between md:px-12">
+        <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-6 text-sm sm:px-8 md:flex-row md:items-center md:justify-between md:px-12">
           <p>Jide Pinheiro</p>
           <p>{`© ${new Date().getFullYear()}`}</p>
         </div>

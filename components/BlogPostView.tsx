@@ -25,7 +25,7 @@ type BlogPostViewProps = {
 
 export function BlogPostView({ id, categorySlug }: BlogPostViewProps) {
   const category = categorySlug ? getBlogCategory(categorySlug) : undefined
-  const backHref = category ? `/blog/category/${category.slug}` : '/blog'
+  const backHref = category ? `/writing/category/${category.slug}` : '/writing'
   const backLabel = category ? `Back to ${category.label}` : 'Back'
 
   const [post, setPost] = useState<BlogPost | null>(null)
@@ -90,7 +90,7 @@ export function BlogPostView({ id, categorySlug }: BlogPostViewProps) {
   ]
 
   const postHref = (postId: string) =>
-    category ? `/blog/category/${category.slug}/${postId}` : `/blog/${postId}`
+    category ? `/writing/category/${category.slug}/${postId}` : `/writing/${postId}`
 
   return (
     <div className="w-full bg-background text-foreground">

@@ -13,7 +13,7 @@ const fira = Fira_Sans({
     variable: '--font-fira-sans',
 })
 
-export default function SolveAI(): JSX.Element {
+export default function SolveAI() {
   return (
     <div className={`${fira.variable} font-fira min-h-screen flex flex-col bg-black text-zinc-200`}>
       <header className="py-4 sticky top-0 bg-black z-50">

@@ -1,7 +1,7 @@
 export default function AboutPage() {
   return (
     <div className="bg-background text-foreground">
-      <article className="mx-auto max-w-3xl px-4 py-12 sm:px-8 md:py-20">
+      <article className="mx-auto max-w-3xl px-4 pt-8 pb-12 sm:px-8 md:px-12 md:pt-12 md:pb-20">
         <h1 className="text-3xl leading-tight sm:text-4xl">About</h1>
         <div className="mt-8 space-y-6 text-lg leading-8">
           <p>

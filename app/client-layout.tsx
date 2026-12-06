@@ -26,11 +26,8 @@ const navItems: NavItem[] = [
       { label: 'Pasive', href: 'https://pasive.cc' },
     ],
   },
-  { label: 'Causes', href: '#' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Speaking', href: '/blog/category/speaking' },
-  { label: 'FAQs', href: '#' },
-  { label: 'Media', href: '/media' },
+  { label: 'Writing', href: '/writing' },
+  { label: 'Speaking', href: '/writing/category/speaking' },
   { label: 'Contact', href: '/contact' },
 ]
 
@@ -71,7 +68,11 @@ export default function ClientLayout({
   const isActiveLink = (href?: string) => {
     if (!href || !href.startsWith('/')) return false
     if (href === '/') return pathname === '/'
-    if (href === '/blog') return pathname === '/blog' || (pathname.startsWith('/blog/') && !pathname.startsWith('/blog/category/'))
+    if (href === '/writing')
+      return (
+        pathname === '/writing' ||
+        (pathname.startsWith('/writing/') && !pathname.startsWith('/writing/category/'))
+      )
     return pathname.startsWith(href)
   }
 
@@ -122,26 +123,28 @@ export default function ClientLayout({
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-50 border-b border-border bg-background text-foreground">
-        <nav aria-label="Primary" className="mx-auto flex h-20 max-w-7xl items-center gap-6 px-4 md:px-8">
-          <Link
-            href="/"
-            aria-label="Jide Pinheiro home"
-            className="block shrink-0 w-fit rounded-sm transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-          >
-            <Image
-              src="/images/jide-pinheiro-logo.png"
-              alt=""
-              width={1254}
-              height={1254}
-              priority
-              unoptimized
-              className="h-12 w-12 object-contain"
-            />
-          </Link>
+      <header className="sticky top-0 z-50 text-foreground">
+        <nav aria-label="Primary" className="relative mx-auto flex h-20 max-w-7xl items-center justify-center px-4 md:px-8">
+          <div className="flex items-center gap-2 rounded-full border border-border bg-card p-1 text-base shadow-sm">
+            <Link
+              href="/"
+              aria-label="Jide Pinheiro home"
+              className="block w-fit shrink-0 rounded-full p-1 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+            >
+              <Image
+                src="/images/jide-pinheiro-logo.png"
+                alt=""
+                width={1254}
+                height={1254}
+                priority
+                unoptimized
+                className="h-10 w-10 object-contain"
+              />
+            </Link>
 
-          <div className="ml-auto flex items-center gap-2">
-            <ul className="hidden items-center gap-1 rounded-full border border-border bg-card p-1 text-base shadow-sm md:flex">
+            <span aria-hidden="true" className="hidden h-5 w-px bg-border md:block" />
+
+            <ul className="hidden items-center gap-1 md:flex">
               {navItems.map((item) => {
                 const isActive = isNavItemActive(item)
 
@@ -180,7 +183,9 @@ export default function ClientLayout({
                 )
               })}
             </ul>
+          </div>
 
+          <div className="absolute right-4 flex items-center gap-2 md:right-8">
             {userMenu}
 
             <Button
@@ -198,43 +203,82 @@ export default function ClientLayout({
         </nav>
 
         {isMobileMenuOpen && (
-          <nav id="mobile-navigation" aria-label="Mobile" className="border-t border-border md:hidden">
-            <ul className="mx-auto max-w-7xl px-4 text-base">
-              {navItems.map((item) => {
-                const isActive = isNavItemActive(item)
+          <div
+            id="mobile-navigation"
+            className="fixed inset-0 z-50 flex flex-col bg-background text-foreground md:hidden"
+          >
+            <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-4">
+              <Link
+                href="/"
+                onClick={closeMobileMenu}
+                aria-label="Jide Pinheiro home"
+                className="block w-fit rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Image
+                  src="/images/jide-pinheiro-logo.png"
+                  alt=""
+                  width={1254}
+                  height={1254}
+                  unoptimized
+                  className="h-10 w-10 object-contain"
+                />
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 text-foreground hover:bg-muted hover:text-foreground"
+                onClick={closeMobileMenu}
+                aria-label="Close menu"
+              >
+                <X className="h-6 w-6" />
+              </Button>
+            </div>
 
-                if (item.children) {
+            <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 py-10">
+              <ul className="space-y-7">
+                {navItems.map((item) => {
+                  const isActive = isNavItemActive(item)
+
+                  if (item.children) {
+                    return (
+                      <li key={item.label}>
+                        <p className="font-sans text-3xl font-bold leading-none">{item.label}</p>
+                        <ul className="mt-4 space-y-3">
+                          {item.children.map((child) => (
+                            <li key={child.label}>
+                              <Link
+                                href={child.href}
+                                onClick={closeMobileMenu}
+                                className="font-sans text-lg text-foreground/70 transition-colors hover:text-foreground"
+                              >
+                                {child.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    )
+                  }
+
                   return (
-                    <li key={item.label} className="border-b border-border py-2">
-                      <p className="py-2 text-foreground">{item.label}</p>
-                      <ul className="pl-4">
-                        {item.children.map((child) => (
-                          <li key={child.label}>
-                            <Link href={child.href} onClick={closeMobileMenu} className="block py-2 hover:text-primary">
-                              {child.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
+                    <li key={item.label}>
+                      <Link
+                        href={item.href ?? '#'}
+                        onClick={closeMobileMenu}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={cn(
+                          'inline-block font-sans text-3xl font-bold leading-none transition-colors hover:text-primary',
+                          isActive && 'underline decoration-2 underline-offset-[10px]'
+                        )}
+                      >
+                        {item.label}
+                      </Link>
                     </li>
                   )
-                }
-
-                return (
-                  <li key={item.label} className="border-b border-border">
-                    <Link
-                      href={item.href ?? '#'}
-                      onClick={closeMobileMenu}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={cn('block py-4 hover:text-primary', isActive && 'text-primary')}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
+                })}
+              </ul>
+            </nav>
+          </div>
         )}
       </header>
 

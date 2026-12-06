@@ -3,11 +3,12 @@ import { generateBlogPostMetadata } from '@/lib/blog-metadata'
 
 type BlogLayoutProps = {
   children: React.ReactNode
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
-export function generateMetadata({ params }: BlogLayoutProps): Promise<Metadata> {
-  return generateBlogPostMetadata(params.id)
+export async function generateMetadata({ params }: BlogLayoutProps): Promise<Metadata> {
+  const { id } = await params
+  return generateBlogPostMetadata(id)
 }
 
 export default function BlogPostLayout({ children }: BlogLayoutProps) {

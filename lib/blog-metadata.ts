@@ -3,7 +3,7 @@ import { fetchRouteMetadata } from '@/lib/route-metadata'
 
 export async function generateBlogPostMetadata(id: string): Promise<Metadata> {
   const content = await fetchRouteMetadata('jpblog', id)
-  const title = content?.title || 'Blog post'
+  const title = content?.title || 'Writing'
   const description = content?.description || 'Insights on brand strategy, positioning, messaging, and design.'
   const socialTitle = `${title} | Jide Pinheiro`
 

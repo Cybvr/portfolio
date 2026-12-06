@@ -125,9 +125,9 @@ export default function AdminDashboard() {
                                 <HiOutlineNewspaper className="w-6 h-6 text-foreground" />
                             </div>
                             <div className="space-y-2">
-                                <h3 className="text-xl font-bold font-syne">Blog Management</h3>
+                                <h3 className="text-xl font-bold font-syne">Writing Management</h3>
                                 <p className="text-foreground text-sm leading-relaxed">
-                                    Write, edit, or remove posts from your blog.
+                                    Write, edit, or remove posts from your writing.
                                 </p>
                             </div>
                         </div>

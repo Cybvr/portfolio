@@ -3,11 +3,12 @@ import { fetchRouteMetadata } from '@/lib/route-metadata'
 
 type PortfolioLayoutProps = {
   children: React.ReactNode
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export async function generateMetadata({ params }: PortfolioLayoutProps): Promise<Metadata> {
-  const content = await fetchRouteMetadata('jpportfolio', params.slug)
+  const { slug } = await params
+  const content = await fetchRouteMetadata('jpportfolio', slug)
   const title = content?.title || 'Case study'
   const description = content?.description || 'A selected brand and digital case study by Jide Pinheiro.'
   const socialTitle = `${title} | Jide Pinheiro`

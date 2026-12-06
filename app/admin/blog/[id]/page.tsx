@@ -1,5 +1,6 @@
 import BlogEditor from "@/components/admin/BlogEditor";
 
-export default function EditPostPage({ params }: { params: { id: string } }) {
-    return <BlogEditor postId={params.id} />;
+export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    return <BlogEditor postId={id} />;
 }

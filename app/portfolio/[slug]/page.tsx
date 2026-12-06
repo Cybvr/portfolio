@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
 import { collection, getDocs } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
@@ -10,7 +10,8 @@ import { notFound } from 'next/navigation'
 import type { PortfolioProject } from '@/types/portfolio'
 import { Sidebar } from '@/components/Sidebar'
 
-export default function ProjectPage({ params }: { params: { slug: string } }) {
+export default function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params)
   const [project, setProject] = useState<PortfolioProject | null>(null)
   const [nextProject, setNextProject] = useState<PortfolioProject | null>(null)
   const [prevProject, setPrevProject] = useState<PortfolioProject | null>(null)
@@ -24,14 +25,14 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           ...doc.data(),
         })) as PortfolioProject[];
 
-        const foundProject = allProjects.find((p) => p.id === params.slug);
+        const foundProject = allProjects.find((p) => p.id === slug);
 
         if (!foundProject) {
           notFound();
           return;
         }
 
-        const currentIndex = allProjects.findIndex((p) => p.id === params.slug);
+        const currentIndex = allProjects.findIndex((p) => p.id === slug);
         setProject(foundProject);
         setNextProject(allProjects[(currentIndex + 1) % allProjects.length]);
         setPrevProject(allProjects[(currentIndex - 1 + allProjects.length) % allProjects.length]);
@@ -42,7 +43,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       }
     }
     fetchProjectData();
-  }, [params.slug])
+  }, [slug])
 
   if (loading || !project) return null
 

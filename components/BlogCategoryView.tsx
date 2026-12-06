@@ -3,13 +3,12 @@
 import { useEffect, useState } from 'react'
 import { fetchBlogPosts } from '@/lib/blog'
 import { PostList, type PostListItem } from '@/components/PostList'
-import { Sidebar } from '@/components/Sidebar'
 import { getBlogCategory, toCategorySlug } from '@/lib/blog-categories'
 
 function formatDate(date: string) {
   return new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
-    month: 'short',
+    month: 'long',
     day: 'numeric',
   })
 }
@@ -27,9 +26,11 @@ export function BlogCategoryView({ slug }: { slug: string }) {
             .filter((post) => post.status !== 'draft' && toCategorySlug(post.category) === slug)
             .map((post) => ({
               id: post.id,
-              href: `/blog/category/${slug}/${post.id}`,
+              href: `/writing/category/${slug}/${post.id}`,
               title: post.title,
-              meta: `${formatDate(post.date)} · ${post.readTime}`,
+              meta: post.category,
+              date: formatDate(post.date),
+              excerpt: post.excerpt,
               thumbnail: post.coverImage || post.thumbnail,
             }))
         )
@@ -37,17 +38,14 @@ export function BlogCategoryView({ slug }: { slug: string }) {
       .finally(() => setLoading(false))
   }, [slug])
 
-  const label = category?.label ?? 'Blog'
+  const label = category?.label ?? 'Writing'
 
   return (
     <div className="w-full bg-background text-foreground">
-      <div className="max-w-6xl mx-auto px-4 py-10 sm:px-8 md:px-12 md:py-16">
-        <div className="grid gap-8 border-t border-b border-foreground py-8 md:gap-10 md:py-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="space-y-6">
-            <p className="text-sm uppercase tracking-[0.2em] text-foreground">{label}</p>
-            <PostList items={items} loading={loading} loadingLabel="Loading posts…" emptyLabel={`No ${label} posts yet.`} />
-          </div>
-          <Sidebar className="lg:sticky lg:top-8 lg:self-start lg:border-l lg:border-border lg:pl-10" />
+      <div className="max-w-3xl mx-auto px-4 pt-8 pb-12 sm:px-8 md:px-12 md:pt-12 md:pb-20">
+        <h1 className="text-3xl leading-tight sm:text-4xl">{label}</h1>
+        <div className="mt-8">
+          <PostList items={items} loading={loading} loadingLabel="Loading posts…" emptyLabel={`No ${label} posts yet.`} variant="cards" />
         </div>
       </div>
     </div>

@@ -84,7 +84,7 @@ export default function BlogManagement() {
 
     if (loading) return (
         <div className="h-screen flex items-center justify-center font-mono text-[10px] uppercase tracking-[0.3em]">
-            Loading Blog...
+            Loading Writing...
         </div>
     );
 
@@ -99,7 +99,7 @@ export default function BlogManagement() {
                                 Back to Dashboard
                             </Button>
                         </Link>
-                        <h1 className="text-4xl md:text-5xl font-bold font-syne tracking-tight">Blog</h1>
+                        <h1 className="text-4xl md:text-5xl font-bold font-syne tracking-tight">Writing</h1>
                     </div>
 
                     <Link href="/admin/blog/new">
@@ -152,7 +152,7 @@ export default function BlogManagement() {
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end" className="w-48">
                                             <DropdownMenuLabel>Post actions</DropdownMenuLabel>
-                                            <DropdownMenuItem onSelect={() => router.push(`/blog/${post.id}`)}>
+                                            <DropdownMenuItem onSelect={() => router.push(`/writing/${post.id}`)}>
                                                 <HiOutlineEye />
                                                 View detail
                                             </DropdownMenuItem>

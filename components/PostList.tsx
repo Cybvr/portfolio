@@ -9,6 +9,7 @@ export interface PostListItem {
   meta?: string
   date?: string
   thumbnail?: string
+  excerpt?: string
 }
 
 interface PostListProps {
@@ -16,7 +17,7 @@ interface PostListProps {
   loading?: boolean
   loadingLabel?: string
   emptyLabel?: string
-  variant?: 'list' | 'grid'
+  variant?: 'list' | 'grid' | 'cards'
 }
 
 export function PostList({
@@ -64,6 +65,44 @@ export function PostList({
                 </h3>
                 {item.date && <p className="text-sm text-foreground">{item.date}</p>}
               </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    )
+  }
+
+  if (variant === 'cards') {
+    return (
+      <div className="grid gap-5 sm:grid-cols-3">
+        {items.map((item) => (
+          <Link
+            key={item.id}
+            href={item.href}
+            className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-muted/40 transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+              {item.thumbnail && (
+                <Image
+                  src={item.thumbnail}
+                  alt={item.title}
+                  fill
+                  sizes="(min-width: 640px) 30vw, 100vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              )}
+            </div>
+            <div className="flex flex-1 flex-col gap-2.5 p-4">
+              <div className="flex items-baseline justify-between gap-3 text-[10px] uppercase tracking-[0.12em] text-foreground">
+                {item.meta && <span className="truncate">{item.meta}</span>}
+                {item.date && <span className="ml-auto shrink-0">{item.date}</span>}
+              </div>
+              <h3 className="line-clamp-2 text-lg leading-snug text-foreground transition-colors group-hover:text-primary">
+                {item.title}
+              </h3>
+              {item.excerpt && (
+                <p className="line-clamp-2 text-sm leading-6 text-foreground/70">{item.excerpt}</p>
+              )}
             </div>
           </Link>
         ))}

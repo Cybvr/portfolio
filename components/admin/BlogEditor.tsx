@@ -293,7 +293,7 @@ export default function BlogEditor({ postId }: BlogEditorProps) {
                                 {originalId ? `Editing: ${post.title}` : 'New Post'}
                             </h1>
                             <p className="font-mono text-[9px] uppercase tracking-widest text-foreground">
-                                Blog Builder
+                                Writing Builder
                             </p>
                         </div>
                     </div>
