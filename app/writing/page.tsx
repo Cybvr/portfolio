@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { fetchBlogPosts } from '@/lib/blog'
+import { toCategorySlug } from '@/lib/blog-categories'
 import { PostList, type PostListItem } from '@/components/PostList'
 
 function formatDate(date: string) {
@@ -21,7 +22,7 @@ export default function WritingPage() {
       .then((posts) => {
         setItems(
           posts
-            .filter((post) => post.status !== 'draft')
+            .filter((post) => post.status !== 'draft' && toCategorySlug(post.category) === 'writing')
             .map((post) => ({
               id: post.id,
               href: `/writing/${post.id}`,

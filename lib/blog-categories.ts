@@ -1,4 +1,5 @@
 export const blogCategories = [
+  { slug: 'writing', label: 'Writing' },
   { slug: 'speaking', label: 'Speaking' },
   { slug: 'pasive', label: 'Pasive' },
 ] as const
