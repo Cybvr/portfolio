@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { fetchBlogPosts } from '@/lib/blog'
 import { PostList, type PostListItem } from '@/components/PostList'
+import { PageHero } from '@/components/PageHero'
 import { getBlogCategory, toCategorySlug } from '@/lib/blog-categories'
 
 function formatDate(date: string) {
@@ -42,6 +43,7 @@ export function BlogCategoryView({ slug }: { slug: string }) {
 
   return (
     <div className="w-full bg-background text-foreground">
+      <PageHero src={`/images/heroes/${slug}.jpg`} />
       <div className="max-w-3xl mx-auto px-4 pt-8 pb-12 sm:px-8 md:px-12 md:pt-12 md:pb-20">
         <h1 className="text-3xl leading-tight sm:text-4xl">{label}</h1>
         <div className="mt-8">

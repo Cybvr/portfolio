@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/toaster"
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Pencil, X } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, Pencil, X } from 'lucide-react'
 import { HiOutlineUser } from 'react-icons/hi2'
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebase'
@@ -24,6 +24,7 @@ const navItems: NavItem[] = [
     children: [
       { label: 'VisualCNS', href: 'https://visualcns.com' },
       { label: 'Pasive', href: 'https://pasive.cc' },
+      { label: 'Work', href: '/portfolio' },
     ],
   },
   { label: 'Writing', href: '/writing' },
@@ -129,7 +130,7 @@ export default function ClientLayout({
             <Link
               href="/"
               aria-label="Jide Pinheiro home"
-              className="block w-fit shrink-0 rounded-full p-1 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              className="hidden w-fit shrink-0 rounded-full p-1 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background md:block"
             >
               <Image
                 src="/images/jide-pinheiro-logo.png"
@@ -141,6 +142,23 @@ export default function ClientLayout({
                 className="h-10 w-10 object-contain"
               />
             </Link>
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="block w-fit shrink-0 rounded-full p-1 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background md:hidden"
+            >
+              <Image
+                src="/images/jide-pinheiro-logo.png"
+                alt=""
+                width={1254}
+                height={1254}
+                unoptimized
+                className="h-10 w-10 object-contain"
+              />
+            </button>
 
             <span aria-hidden="true" className="hidden h-5 w-px bg-border md:block" />
 
@@ -187,18 +205,6 @@ export default function ClientLayout({
 
           <div className="absolute right-4 flex items-center gap-2 md:right-8">
             {userMenu}
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 text-foreground hover:bg-muted hover:text-foreground md:hidden"
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-navigation"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              <span className="sr-only">{isMobileMenuOpen ? 'Close menu' : 'Open menu'}</span>
-            </Button>
           </div>
         </nav>
 
@@ -236,6 +242,19 @@ export default function ClientLayout({
 
             <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 py-10">
               <ul className="space-y-7">
+                <li>
+                  <Link
+                    href="/"
+                    onClick={closeMobileMenu}
+                    aria-current={pathname === '/' ? 'page' : undefined}
+                    className={cn(
+                      'inline-block font-sans text-3xl font-bold leading-none transition-colors hover:text-primary',
+                      pathname === '/' && 'underline decoration-2 underline-offset-[10px]'
+                    )}
+                  >
+                    Home
+                  </Link>
+                </li>
                 {navItems.map((item) => {
                   const isActive = isNavItemActive(item)
 

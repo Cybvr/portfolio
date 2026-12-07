@@ -7,6 +7,7 @@ import { db } from '@/lib/firebase'
 import type { PortfolioProject } from '@/types/portfolio'
 import { Sidebar } from '@/components/Sidebar'
 import { PostList, type PostListItem } from '@/components/PostList'
+import { PageHero } from '@/components/PageHero'
 
 export default function PortfolioPage() {
   const [projects, setProjects] = useState<PortfolioProject[]>([])
@@ -60,6 +61,7 @@ export default function PortfolioPage() {
   if (loading) {
     return (
       <div className="w-full bg-background text-foreground">
+        <PageHero src="/images/heroes/work.jpg" />
         <div className="max-w-6xl mx-auto px-4 py-20 sm:px-8 md:px-12">
           <p className="text-sm uppercase tracking-[0.2em] text-foreground">Loading portfolio</p>
         </div>
@@ -69,6 +71,7 @@ export default function PortfolioPage() {
 
   return (
     <div className="w-full bg-background text-foreground">
+      <PageHero src="/images/heroes/work.jpg" />
       <div className="max-w-6xl mx-auto px-4 py-10 sm:px-8 md:px-12 md:py-16">
         <div className="grid gap-10 md:gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex flex-col">

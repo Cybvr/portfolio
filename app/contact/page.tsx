@@ -2,6 +2,7 @@
 
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { useEffect, useState } from "react";
+import { PageHero } from "@/components/PageHero";
 
 const contactItems = [
   { label: 'Email', value: 'jide.pinheiro@gmail.com', href: 'mailto:jide.pinheiro@gmail.com' },
@@ -33,6 +34,7 @@ export default function ContactPage() {
 
   return (
     <div className="w-full bg-background text-foreground">
+      <PageHero src="/images/heroes/contact.jpg" />
       <div className="max-w-3xl mx-auto flex flex-col px-4 pt-8 pb-12 sm:px-8 md:px-12 md:pt-12 md:pb-20">
         <h1 className="text-3xl leading-tight sm:text-4xl">Contact</h1>
 
