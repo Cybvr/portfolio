@@ -85,7 +85,7 @@ export function SiteFooter() {
             />
           </Link>
           <p className="max-w-xs text-lg leading-7">
-            Brand consulting across positioning, messaging, and digital expression.
+            My name is Jide and a growth systems specialist
           </p>
           <Link
             href="mailto:jide.pinheiro@gmail.com"
