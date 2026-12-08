@@ -64,3 +64,10 @@
     font-weight: 700;
   }
 }
+
+@layer utilities {
+  /* Inputs that stand in for a heading keep the heading face while editing. */
+  .font-heading {
+    font-family: "DM Sans", sans-serif;
+  }
+}

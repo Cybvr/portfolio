@@ -3,13 +3,18 @@
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 interface RichTextEditorProps {
   value: string
   onChange: (value: string) => void
+  /** Extra classes for the outer frame (border, rounding, background). */
+  className?: string
+  /** Extra classes for the editable region, e.g. shared article typography. */
+  editorClassName?: string
 }
 
-export default function RichTextEditor({ value, onChange }: RichTextEditorProps) {
+export default function RichTextEditor({ value, onChange, className, editorClassName }: RichTextEditorProps) {
   const editor = useEditor({
     extensions: [StarterKit],
     content: value,
@@ -17,7 +22,7 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
     onUpdate: ({ editor: currentEditor }) => onChange(currentEditor.getHTML()),
     editorProps: {
       attributes: {
-        class: 'rich-text-editor__content',
+        class: cn('rich-text-editor__content', editorClassName),
       },
     },
   })
@@ -30,7 +35,7 @@ export default function RichTextEditor({ value, onChange }: RichTextEditorProps)
   }
 
   return (
-    <div className="rich-text-editor overflow-hidden rounded-2xl border border-input">
+    <div className={cn('rich-text-editor overflow-hidden rounded-2xl border border-input', className)}>
       <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/40 p-2">
         <Button
           type="button"

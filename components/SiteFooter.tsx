@@ -52,10 +52,7 @@ function FooterLinkItem({ href, label }: FooterLink) {
 function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
   return (
     <nav aria-label={title} className="space-y-4">
-      <h2 className="flex items-center gap-3 text-sm uppercase tracking-[0.2em] text-foreground">
-        {title}
-        <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-foreground to-transparent" />
-      </h2>
+      <h2 className="text-sm uppercase tracking-[0.2em] text-foreground">{title}</h2>
       <ul className="space-y-1">
         {links.map((link) => (
           <FooterLinkItem key={link.label} {...link} />
