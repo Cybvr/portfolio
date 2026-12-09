@@ -11,6 +11,7 @@ import Link from "next/link"
 import { notFound } from 'next/navigation'
 import { useToast } from '@/hooks/use-toast'
 import { Switch } from '@/components/ui/switch'
+import { PasswordGate } from '@/components/PasswordGate'
 import type { PortfolioProject } from '@/types/portfolio'
 
 /** Auto-growing textarea that inherits the surrounding text styles. */
@@ -217,6 +218,7 @@ export default function ProjectPage({ params }: { params: Promise<{ slug: string
   const sectionImages = view.sectionImages || {}
 
   return (
+    <PasswordGate projectId={project.id}>
     <div className="w-full bg-background text-foreground">
       <div className="relative -mt-20 h-[55vh] min-h-[320px] w-full overflow-hidden bg-muted">
         {view.featuredImage && (
@@ -617,5 +619,6 @@ export default function ProjectPage({ params }: { params: Promise<{ slug: string
         </div>
       )}
     </div>
+    </PasswordGate>
   )
 }
