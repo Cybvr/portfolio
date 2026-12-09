@@ -1,7 +1,7 @@
 'use client'
 
 import { use, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ExternalLink, Pencil, Check, X, Upload, Plus, Trash2, Star } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ExternalLink, Pencil, Check, X, Upload, Plus, Trash2 } from 'lucide-react'
 import { collection, getDocs, doc, setDoc } from 'firebase/firestore'
 import { onAuthStateChanged } from 'firebase/auth'
 import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage'
@@ -10,6 +10,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from 'next/navigation'
 import { useToast } from '@/hooks/use-toast'
+import { Switch } from '@/components/ui/switch'
 import type { PortfolioProject } from '@/types/portfolio'
 
 /** Auto-growing textarea that inherits the surrounding text styles. */
@@ -331,6 +332,18 @@ export default function ProjectPage({ params }: { params: Promise<{ slug: string
                 <ExternalLink className="w-4 h-4" />
               </a>
             )}
+            {editing && (
+              <div className="mt-4 flex items-center gap-2">
+                <Switch
+                  checked={!!view.featured}
+                  onCheckedChange={(checked) => update({ featured: checked })}
+                  aria-label="Featured on work page"
+                />
+                <span className="text-xs uppercase tracking-[0.12em] text-foreground">
+                  Featured on work page
+                </span>
+              </div>
+            )}
           </div>
         </section>
 
@@ -572,20 +585,6 @@ export default function ProjectPage({ params }: { params: Promise<{ slug: string
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
           {editing ? (
             <>
-              <button
-                type="button"
-                onClick={() => update({ featured: !view.featured })}
-                disabled={saving}
-                aria-pressed={!!view.featured}
-                className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 text-sm font-medium shadow-lg transition disabled:opacity-50 ${
-                  view.featured
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-border bg-background hover:bg-muted'
-                }`}
-              >
-                <Star className={`h-4 w-4 ${view.featured ? 'fill-current' : ''}`} />
-                {view.featured ? 'Featured' : 'Not featured'}
-              </button>
               <button
                 type="button"
                 onClick={cancelEditing}

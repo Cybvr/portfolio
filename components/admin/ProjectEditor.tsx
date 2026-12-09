@@ -24,10 +24,22 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import type { PortfolioProject } from "@/types/portfolio";
+import { Switch } from "@/components/ui/switch";
 
 interface ProjectEditorProps {
     projectId?: string; // If present, we are editing
 }
+
+/** Turn any text into a safe URL slug (lowercase, hyphens, no spaces or symbols). */
+const slugify = (value: string) =>
+    (value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+/** A slug is "clean" if slugifying it changes nothing. */
+const isCleanSlug = (value?: string) => !!value && value === slugify(value);
 
 export default function ProjectEditor({ projectId }: ProjectEditorProps) {
     const router = useRouter();
@@ -130,21 +142,28 @@ export default function ProjectEditor({ projectId }: ProjectEditorProps) {
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!project.id) {
-            toast({ title: "Project ID is required", variant: "destructive" });
+
+        // Keep a good existing slug stable; otherwise derive a clean one from the title.
+        const finalId = (originalId && isCleanSlug(originalId))
+            ? originalId
+            : slugify(project.title || originalId || '');
+
+        if (!finalId) {
+            toast({ title: "Add a project title first", variant: "destructive" });
             return;
         }
         setSaving(true);
 
         try {
-            const docRef = doc(db, "jpportfolio", project.id);
+            const docRef = doc(db, "jpportfolio", finalId);
 
-            if (originalId && originalId !== project.id) {
+            if (originalId && originalId !== finalId) {
                 await deleteDoc(doc(db, "jpportfolio", originalId));
             }
 
             const dataToSave = {
                 ...project,
+                id: finalId,
                 dateUpdated: new Date().toISOString(),
                 dateCreated: project.dateCreated || new Date().toISOString(),
             };
@@ -344,25 +363,17 @@ export default function ProjectEditor({ projectId }: ProjectEditorProps) {
                 {/* Basic Section */}
                 <section className="space-y-8">
                     <SectionTitle title="Identity & Context" />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="space-y-2">
-                            <Label>Project ID (URL Slug)</Label>
-                            <Input
-                                value={project.id}
-                                onChange={e => setProject({ ...project, id: e.target.value })}
-                                placeholder="e.g. honeywell-nigeria"
-                                className="h-12 rounded-xl"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Full Project Title</Label>
-                            <Input
-                                value={project.title}
-                                onChange={e => setProject({ ...project, title: e.target.value })}
-                                placeholder="e.g. Honeywell Nigeria Website"
-                                className="h-12 rounded-xl"
-                            />
-                        </div>
+                    <div className="space-y-2">
+                        <Label>Full Project Title</Label>
+                        <Input
+                            value={project.title}
+                            onChange={e => setProject({ ...project, title: e.target.value })}
+                            placeholder="e.g. Honeywell Nigeria Website"
+                            className="h-12 rounded-xl"
+                        />
+                        <p className="ml-1 font-mono text-[10px] uppercase tracking-widest text-foreground/50">
+                            URL: /portfolio/{(originalId && isCleanSlug(originalId)) ? originalId : (slugify(project.title || '') || '…')}
+                        </p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         <div className="space-y-2">
@@ -378,19 +389,14 @@ export default function ProjectEditor({ projectId }: ProjectEditorProps) {
                         <Label>Summary (Card Tagline)</Label>
                         <Input value={project.description} onChange={e => setProject({ ...project, description: e.target.value })} placeholder="One sentence pitch..." className="h-12 rounded-xl" />
                     </div>
-                    <button
-                        type="button"
-                        aria-pressed={!!project.featured}
-                        onClick={() => setProject({ ...project, featured: !project.featured })}
-                        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-mono uppercase tracking-widest transition ${
-                            project.featured
-                                ? 'border-primary bg-primary/10 text-primary'
-                                : 'border-border text-foreground hover:bg-muted'
-                        }`}
-                    >
-                        <HiOutlineSparkles className={`h-4 w-4 ${project.featured ? 'fill-current' : ''}`} />
-                        {project.featured ? 'Featured on Work page' : 'Feature this project'}
-                    </button>
+                    <div className="flex items-center gap-3">
+                        <Switch
+                            checked={!!project.featured}
+                            onCheckedChange={(checked) => setProject({ ...project, featured: checked })}
+                            aria-label="Featured on work page"
+                        />
+                        <Label>Featured on work page</Label>
+                    </div>
                 </section>
 
                 {/* Narrative Section */}
