@@ -10,6 +10,13 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import {
     HiOutlineArrowLeft,
@@ -25,6 +32,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { PortfolioProject } from "@/types/portfolio";
 import { Switch } from "@/components/ui/switch";
+import { portfolioIndustries } from "@/lib/portfolio-industries";
 
 interface ProjectEditorProps {
     projectId?: string; // If present, we are editing
@@ -249,9 +257,14 @@ export default function ProjectEditor({ projectId }: ProjectEditorProps) {
         <h3 className="font-mono text-[10px] uppercase tracking-widest text-foreground border-b border-border pb-2 mb-6">{title}</h3>
     );
 
-    const Label = ({ children }: { children: React.ReactNode }) => (
-        <label className="text-[10px] font-mono uppercase tracking-widest ml-1 mb-2 block">{children}</label>
+    const Label = ({ children, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) => (
+        <label className="text-[10px] font-mono uppercase tracking-widest ml-1 mb-2 block" {...props}>{children}</label>
     );
+
+    // Keep an industry that isn't in the preset list selectable instead of silently clearing it.
+    const industryOptions = project.industry && !portfolioIndustries.includes(project.industry)
+        ? [project.industry, ...portfolioIndustries]
+        : portfolioIndustries;
 
     const ImageUploader = ({ field, label, isArray = false }: { field: keyof PortfolioProject, label: string, isArray?: boolean }) => {
         const inputRef = useRef<HTMLInputElement>(null);
@@ -381,8 +394,29 @@ export default function ProjectEditor({ projectId }: ProjectEditorProps) {
                             <Input value={project.client} onChange={e => setProject({ ...project, client: e.target.value })} placeholder="Company Name" className="h-12 rounded-xl" />
                         </div>
                         <div className="space-y-2">
-                            <Label>Industry</Label>
-                            <Input value={project.industry} onChange={e => setProject({ ...project, industry: e.target.value })} placeholder="e.g. Fintech" className="h-12 rounded-xl" />
+                            <Label htmlFor="project-industry">Industry</Label>
+                            <Select
+                                value={project.industry ?? ''}
+                                onValueChange={(value) => setProject({ ...project, industry: value })}
+                            >
+                                <SelectTrigger
+                                    id="project-industry"
+                                    className="h-12 rounded-xl border-input bg-background px-4 text-base text-foreground [&>[data-placeholder]]:text-foreground/50"
+                                >
+                                    <SelectValue placeholder="Select an industry" />
+                                </SelectTrigger>
+                                <SelectContent className="rounded-xl border-border bg-popover text-popover-foreground shadow-lg">
+                                    {industryOptions.map((industry) => (
+                                        <SelectItem
+                                            key={industry}
+                                            value={industry}
+                                            className="rounded-lg py-2 text-sm focus:bg-muted focus:text-foreground"
+                                        >
+                                            {industry}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                     </div>
                     <div className="space-y-2">
