@@ -47,6 +47,7 @@ export default function ProjectEditor({ projectId }: ProjectEditorProps) {
         industry: '',
         client: '',
         status: 'published',
+        featured: false,
         features: [],
         challenges: '',
         solutions: '',
@@ -377,6 +378,19 @@ export default function ProjectEditor({ projectId }: ProjectEditorProps) {
                         <Label>Summary (Card Tagline)</Label>
                         <Input value={project.description} onChange={e => setProject({ ...project, description: e.target.value })} placeholder="One sentence pitch..." className="h-12 rounded-xl" />
                     </div>
+                    <button
+                        type="button"
+                        aria-pressed={!!project.featured}
+                        onClick={() => setProject({ ...project, featured: !project.featured })}
+                        className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-mono uppercase tracking-widest transition ${
+                            project.featured
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border text-foreground hover:bg-muted'
+                        }`}
+                    >
+                        <HiOutlineSparkles className={`h-4 w-4 ${project.featured ? 'fill-current' : ''}`} />
+                        {project.featured ? 'Featured on Work page' : 'Feature this project'}
+                    </button>
                 </section>
 
                 {/* Narrative Section */}

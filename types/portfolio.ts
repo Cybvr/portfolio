@@ -25,6 +25,8 @@ export interface PortfolioProject {
   outcomes?: string;
   press?: { title: string; url: string }[];
   status: PortfolioStatus;
+  featured?: boolean;
+  sectionImages?: Record<string, string>;
   dateCreated: string;
   dateUpdated: string;
   embed?: string;
